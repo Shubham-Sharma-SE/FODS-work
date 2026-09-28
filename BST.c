@@ -1,464 +1,390 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-struct StudentInfo
+struct node
 {
-    int rollNo;
-    struct StudentInfo *left;
-    struct StudentInfo *right;
+    int data;
+    struct node *left;
+    struct node *right;
 };
 
-struct Queue
+struct stack
 {
-    struct StudentInfo *data;
-    struct Queue *next;
+    struct node *treeNode;
+    struct stack *next;
 };
 
-struct Stack
+struct node *root = NULL;
+struct stack *top = NULL;
+
+void push(struct node *tNode)
 {
-    struct StudentInfo *data;
-    struct Stack *next;
-};
+    struct stack *newStackNode;
 
-struct StudentInfo *root = NULL;
-
-struct Queue *front = NULL;
-struct Queue *rear = NULL;
-
-struct Stack *top = NULL;
-
-void enqueue(struct StudentInfo *node)
-{
-    struct Queue *newNode;
-
-    newNode = (struct Queue*)malloc(sizeof(struct Queue));
-
-    newNode->data = node;
-    newNode->next = NULL;
-
-    if (rear == NULL)
-    {
-        front = rear = newNode;
-    }
-    else
-    {
-        rear->next = newNode;
-        rear = newNode;
-    }
+    newStackNode = (struct stack *)malloc(sizeof(struct stack));
+    newStackNode->treeNode = tNode;
+    newStackNode->next = top;
+    top = newStackNode;
 }
 
-struct StudentInfo *dequeue()
+struct node *pop()
 {
-    struct Queue *temp;
-    struct StudentInfo *node;
+    struct stack *temp;
+    struct node *poppedNode;
 
-    if (front == NULL)
-    {
-        return NULL;
-    }
-
-    temp = front;
-    node = front->data;
-
-    front = front->next;
-
-    if (front == NULL)
-    {
-        rear = NULL;
-    }
-
-    free(temp);
-
-    return node;
-}
-
-void clearQueue()
-{
-    while (front != NULL)
-    {
-        dequeue();
-    }
-}
-
-void push(struct StudentInfo *node)
-{
-    struct Stack *newNode;
-
-    newNode = (struct Stack*)malloc(sizeof(struct Stack));
-
-    newNode->data = node;
-    newNode->next = top;
-
-    top = newNode;
-}
-
-struct StudentInfo *pop()
-{
-    struct Stack *temp;
-    struct StudentInfo *node;
-
-    if (top == NULL)
+    if(top == NULL)
     {
         return NULL;
     }
 
     temp = top;
-    node = top->data;
-
+    poppedNode = temp->treeNode;
     top = top->next;
 
     free(temp);
 
-    return node;
+    return poppedNode;
 }
 
-void clearStack()
+int isStackEmpty()
 {
-    while (top != NULL)
+    if(top == NULL)
     {
-        pop();
+        return 1;
     }
+
+    return 0;
 }
 
-void createBST(int rollNo)
+struct node *createNode(int val)
 {
-    struct StudentInfo *newNode;
-    struct StudentInfo *temp;
+    struct node *newnode;
 
-    newNode = (struct StudentInfo*)malloc(sizeof(struct StudentInfo));
+    newnode = (struct node *)malloc(sizeof(struct node));
 
-    newNode->rollNo = rollNo;
-    newNode->left = NULL;
-    newNode->right = NULL;
+    newnode->data = val;
+    newnode->left = NULL;
+    newnode->right = NULL;
 
-    if (root == NULL)
+    return newnode;
+}
+
+void Insert(int data)
+{
+    struct node *newnode;
+    struct node *temp;
+    struct node *parent;
+
+    newnode = createNode(data);
+    temp = root;
+    parent = NULL;
+
+    if(root == NULL)
     {
-        root = newNode;
+        root = newnode;
+        printf("Node inserted successfully\n");
         return;
     }
 
-    temp = root;
-
-    while (1)
+    while(temp != NULL)
     {
-        if (rollNo < temp->rollNo)
+        parent = temp;
+
+        if(data < temp->data)
         {
-            if (temp->left == NULL)
-            {
-                temp->left = newNode;
-                break;
-            }
-            else
-            {
-                temp = temp->left;
-            }
+            temp = temp->left;
         }
-        else if (rollNo > temp->rollNo)
+        else if(data > temp->data)
         {
-            if (temp->right == NULL)
-            {
-                temp->right = newNode;
-                break;
-            }
-            else
-            {
-                temp = temp->right;
-            }
+            temp = temp->right;
         }
         else
         {
-            free(newNode);
-            printf("Duplicate roll number not allowed\n");
+            printf("Duplicate values not allowed in BST!\n");
+            free(newnode);
             return;
         }
     }
-}
 
-void inorderRecursive(struct StudentInfo *node)
-{
-    if (node != NULL)
+    if(data < parent->data)
     {
-        inorderRecursive(node->left);
-        printf("%d ", node->rollNo);
-        inorderRecursive(node->right);
+        parent->left = newnode;
     }
-}
-
-void preorderRecursive(struct StudentInfo *node)
-{
-    if (node != NULL)
+    else
     {
-        printf("%d ", node->rollNo);
-        preorderRecursive(node->left);
-        preorderRecursive(node->right);
+        parent->right = newnode;
     }
+
+    printf("Node inserted successfully\n");
 }
 
-void postorderRecursive(struct StudentInfo *node)
+struct node *Search(int data)
 {
-    if (node != NULL)
+    struct node *temp;
+
+    temp = root;
+
+    while(temp != NULL)
     {
-        postorderRecursive(node->left);
-        postorderRecursive(node->right);
-        printf("%d ", node->rollNo);
-    }
-}
-
-void inorderIterative()
-{
-    struct StudentInfo *node;
-
-    node = root;
-
-    while (node != NULL || top != NULL)
-    {
-        while (node != NULL)
+        if(data == temp->data)
         {
-            push(node);
-            node = node->left;
+            return temp;
         }
 
-        node = pop();
-
-        printf("%d ", node->rollNo);
-
-        node = node->right;
-    }
-
-    clearStack();
-
-    printf("\n");
-}
-
-void preorderIterative()
-{
-    struct StudentInfo *node;
-
-    if (root == NULL)
-    {
-        printf("Tree is empty\n");
-        return;
-    }
-
-    push(root);
-
-    while (top != NULL)
-    {
-        node = pop();
-
-        printf("%d ", node->rollNo);
-
-        if (node->right != NULL)
+        if(data < temp->data)
         {
-            push(node->right);
-        }
-
-        if (node->left != NULL)
-        {
-            push(node->left);
-        }
-    }
-
-    printf("\n");
-}
-
-void postorderIterative()
-{
-    struct StudentInfo *node;
-    struct StudentInfo *previous = NULL;
-
-    node = root;
-
-    while (node != NULL || top != NULL)
-    {
-        while (node != NULL)
-        {
-            push(node);
-            node = node->left;
-        }
-
-        node = top->data;
-
-        if (node->right != NULL && node->right != previous)
-        {
-            node = node->right;
+            temp = temp->left;
         }
         else
         {
-            printf("%d ", node->rollNo);
-            previous = node;
-            pop();
-            node = NULL;
-        }
-    }
-
-    printf("\n");
-}
-
-struct StudentInfo *search(struct StudentInfo *node, int rollNo)
-{
-    while (node != NULL)
-    {
-        if (rollNo == node->rollNo)
-        {
-            return node;
-        }
-        else if (rollNo < node->rollNo)
-        {
-            node = node->left;
-        }
-        else
-        {
-            node = node->right;
+            temp = temp->right;
         }
     }
 
     return NULL;
 }
 
-void update(int oldRollNo, int newRollNo)
+void inorder()
 {
-    struct StudentInfo *temp;
+    struct node *curr;
 
-    temp = search(root, oldRollNo);
+    curr = root;
 
-    if (temp == NULL)
+    while(curr != NULL || isStackEmpty() == 0)
     {
-        printf("Student not found\n");
-        return;
-    }
-
-    if (oldRollNo == newRollNo)
-    {
-        printf("Student updated successfully\n");
-        return;
-    }
-
-    if (search(root, newRollNo) != NULL)
-    {
-        printf("New roll number already exists\n");
-        return;
-    }
-
-    deleteNode(oldRollNo);
-    createBST(newRollNo);
-
-    printf("Student updated successfully\n");
-}
-
-struct StudentInfo *findMin(struct StudentInfo *node)
-{
-    while (node->left != NULL)
-    {
-        node = node->left;
-    }
-
-    return node;
-}
-
-struct StudentInfo *deleteBST(struct StudentInfo *node, int rollNo)
-{
-    struct StudentInfo *temp;
-
-    if (node == NULL)
-    {
-        return NULL;
-    }
-
-    if (rollNo < node->rollNo)
-    {
-        node->left = deleteBST(node->left, rollNo);
-    }
-    else if (rollNo > node->rollNo)
-    {
-        node->right = deleteBST(node->right, rollNo);
-    }
-    else
-    {
-        if (node->left == NULL && node->right == NULL)
+        while(curr != NULL)
         {
-            free(node);
-            return NULL;
+            push(curr);
+            curr = curr->left;
         }
 
-        if (node->left == NULL)
-        {
-            temp = node->right;
-            free(node);
-            return temp;
-        }
+        curr = pop();
 
-        if (node->right == NULL)
-        {
-            temp = node->left;
-            free(node);
-            return temp;
-        }
+        printf("%d ", curr->data);
 
-        temp = findMin(node->right);
-
-        node->rollNo = temp->rollNo;
-
-        node->right = deleteBST(node->right, temp->rollNo);
+        curr = curr->right;
     }
 
-    return node;
+    printf("\n");
 }
 
-void deleteNode(int rollNo)
+void preorder()
 {
-    if (root == NULL)
+    struct node *curr;
+
+    if(root == NULL)
     {
-        printf("Tree is empty\n");
         return;
     }
 
-    if (search(root, rollNo) == NULL)
+    push(root);
+
+    while(isStackEmpty() == 0)
     {
-        printf("Student not found\n");
-        return;
+        curr = pop();
+
+        printf("%d ", curr->data);
+
+        if(curr->right != NULL)
+        {
+            push(curr->right);
+        }
+
+        if(curr->left != NULL)
+        {
+            push(curr->left);
+        }
     }
 
-    root = deleteBST(root, rollNo);
+    printf("\n");
+}
 
-    printf("Student deleted successfully\n");
+void postorder()
+{
+    struct node *curr;
+    struct node *lastVisited;
+    struct node *peekNode;
+
+    curr = root;
+    lastVisited = NULL;
+
+    while(curr != NULL || isStackEmpty() == 0)
+    {
+        if(curr != NULL)
+        {
+            push(curr);
+            curr = curr->left;
+        }
+        else
+        {
+            peekNode = top->treeNode;
+
+            if(peekNode->right != NULL &&
+               lastVisited != peekNode->right)
+            {
+                curr = peekNode->right;
+            }
+            else
+            {
+                printf("%d ", peekNode->data);
+                lastVisited = pop();
+                curr = NULL;
+            }
+        }
+    }
+
+    printf("\n");
 }
 
 void readTree()
 {
-    if (root == NULL)
+    if(root == NULL)
+    {
+        printf("Tree is empty.\n");
+        return;
+    }
+
+    printf("Inorder: ");
+    inorder();
+
+    printf("Preorder: ");
+    preorder();
+
+    printf("Postorder: ");
+    postorder();
+}
+
+void DeleteNode(int data)
+{
+    struct node *curr;
+    struct node *parent;
+    struct node *succParent;
+    struct node *succ;
+    struct node *child;
+
+    curr = root;
+    parent = NULL;
+
+    if(root == NULL)
     {
         printf("Tree is empty\n");
         return;
     }
 
-    printf("\nInorder Iterative: ");
-    inorderIterative();
+    while(curr != NULL && curr->data != data)
+    {
+        parent = curr;
 
-    printf("Preorder Iterative: ");
-    preorderIterative();
+        if(data < curr->data)
+        {
+            curr = curr->left;
+        }
+        else
+        {
+            curr = curr->right;
+        }
+    }
 
-    printf("Postorder Iterative: ");
-    postorderIterative();
+    if(curr == NULL)
+    {
+        printf("Node not found in tree.\n");
+        return;
+    }
 
-    printf("Inorder Recursive: ");
-    inorderRecursive(root);
-    printf("\n");
+    if(curr->left != NULL && curr->right != NULL)
+    {
+        succParent = curr;
+        succ = curr->right;
 
-    printf("Preorder Recursive: ");
-    preorderRecursive(root);
-    printf("\n");
+        while(succ->left != NULL)
+        {
+            succParent = succ;
+            succ = succ->left;
+        }
 
-    printf("Postorder Recursive: ");
-    postorderRecursive(root);
-    printf("\n");
+        curr->data = succ->data;
+
+        curr = succ;
+        parent = succParent;
+    }
+
+    if(curr->left != NULL)
+    {
+        child = curr->left;
+    }
+    else
+    {
+        child = curr->right;
+    }
+
+    if(parent == NULL)
+    {
+        root = child;
+    }
+    else if(parent->left == curr)
+    {
+        parent->left = child;
+    }
+    else
+    {
+        parent->right = child;
+    }
+
+    free(curr);
+
+    printf("Node deleted successfully\n");
+}
+
+int getValidInteger(int *value)
+{
+    if(scanf("%d", value) != 1)
+    {
+        printf("Invalid input! Please enter an integer value.\n");
+
+        while(getchar() != '\n');
+
+        return 0;
+    }
+
+    return 1;
+}
+
+void UpdateNode(int oldData)
+{
+    int newData;
+    struct node *temp;
+
+    temp = Search(oldData);
+
+    if(temp == NULL)
+    {
+        printf("Node to update not found.\n");
+        return;
+    }
+
+    printf("Enter new value: ");
+
+    if(!getValidInteger(&newData))
+    {
+        return;
+    }
+
+    if(Search(newData) != NULL)
+    {
+        printf("Duplicate values not allowed in BST!\n");
+        return;
+    }
+
+    DeleteNode(oldData);
+    Insert(newData);
+
+    printf("Node updated successfully!\n");
 }
 
 int main()
 {
     int choice;
-    int rollNo;
-    int newRollNo;
+    int data;
 
     do
     {
@@ -467,29 +393,24 @@ int main()
         printf("3. Update\n");
         printf("4. Delete\n");
         printf("5. Exit\n");
-        printf("Enter choice: ");
 
-        if (scanf("%d", &choice) != 1)
+        printf("Enter your choice: ");
+
+        if(!getValidInteger(&choice))
         {
-            while (getchar() != '\n');
-            printf("Invalid choice\n");
             continue;
         }
 
-        switch (choice)
+        switch(choice)
         {
             case 1:
-                printf("Enter roll number: ");
+                printf("Enter data to insert: ");
 
-                if (scanf("%d", &rollNo) != 1)
+                if(getValidInteger(&data))
                 {
-                    while (getchar() != '\n');
-                    printf("Invalid roll number\n");
-                    break;
+                    Insert(data);
                 }
 
-                createBST(rollNo);
-                printf("Student created successfully\n");
                 break;
 
             case 2:
@@ -497,49 +418,34 @@ int main()
                 break;
 
             case 3:
-                printf("Enter roll number to update: ");
+                printf("Enter data to update: ");
 
-                if (scanf("%d", &rollNo) != 1)
+                if(getValidInteger(&data))
                 {
-                    while (getchar() != '\n');
-                    printf("Invalid roll number\n");
-                    break;
+                    UpdateNode(data);
                 }
 
-                printf("Enter new roll number: ");
-
-                if (scanf("%d", &newRollNo) != 1)
-                {
-                    while (getchar() != '\n');
-                    printf("Invalid roll number\n");
-                    break;
-                }
-
-                update(rollNo, newRollNo);
                 break;
 
             case 4:
-                printf("Enter roll number to delete: ");
+                printf("Enter data to delete: ");
 
-                if (scanf("%d", &rollNo) != 1)
+                if(getValidInteger(&data))
                 {
-                    while (getchar() != '\n');
-                    printf("Invalid roll number\n");
-                    break;
+                    DeleteNode(data);
                 }
 
-                deleteNode(rollNo);
                 break;
 
             case 5:
-                printf("Exiting...\n");
-                break;
+                printf("Exiting program.\n");
+                return 0;
 
             default:
                 printf("Invalid choice\n");
         }
 
-    } while (choice != 5);
+    } while(choice != 5);
 
     return 0;
 }

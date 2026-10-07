@@ -1,4 +1,5 @@
 //Code To Implement Threaded Binary Tree
+//this is the code for implementation of both right threaded and left threade binary search tree
 #include <stdio.h>
 #include <stdlib.h>
 

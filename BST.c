@@ -1,142 +1,112 @@
+//Code To Implement Threaded Binary Tree
 #include <stdio.h>
 #include <stdlib.h>
 
-struct node
+ struct data
 {
-    int data;
-    struct node *left;
-    struct node *right;
+    int value;
+    struct data *left;
+    struct data *right;
+    unsigned int leftThread; //inorder predecessor
+    unsigned int rightThread;//inorder successor
 };
 
-struct stack
+struct data *root = NULL;
+
+struct data *createNode(int val)
 {
-    struct node *treeNode;
-    struct stack *next;
-};
-
-struct node *root = NULL;
-struct stack *top = NULL;
-
-void push(struct node *tNode)
-{
-    struct stack *newStackNode;
-
-    newStackNode = (struct stack *)malloc(sizeof(struct stack));
-    newStackNode->treeNode = tNode;
-    newStackNode->next = top;
-    top = newStackNode;
+    struct data *node;
+    node = (struct data *)malloc(sizeof(struct data));
+    node->value = val;
+    node->left = NULL;
+    node->right = NULL;
+    node->leftThread = 0;
+    node->rightThread = 0;
+    return node;
 }
 
-struct node *pop()
+void Insert(int val)
 {
-    struct stack *temp;
-    struct node *poppedNode;
+    struct data *node;
+    struct data *temp;
+    int flaginserted; 
 
-    if(top == NULL)
+    node = createNode(val);
+
+    if (root == NULL)
     {
-        return NULL;
-    }
-
-    temp = top;
-    poppedNode = temp->treeNode;
-    top = top->next;
-
-    free(temp);
-
-    return poppedNode;
-}
-
-int isStackEmpty()
-{
-    if(top == NULL)
-    {
-        return 1;
-    }
-
-    return 0;
-}
-
-struct node *createNode(int val)
-{
-    struct node *newnode;
-
-    newnode = (struct node *)malloc(sizeof(struct node));
-
-    newnode->data = val;
-    newnode->left = NULL;
-    newnode->right = NULL;
-
-    return newnode;
-}
-
-void Insert(int data)
-{
-    struct node *newnode;
-    struct node *temp;
-    struct node *parent;
-
-    newnode = createNode(data);
-    temp = root;
-    parent = NULL;
-
-    if(root == NULL)
-    {
-        root = newnode;
+        root = node;
         printf("Node inserted successfully\n");
         return;
     }
 
-    while(temp != NULL)
-    {
-        parent = temp;
+    temp = root;
+    flaginserted = 0;
 
-        if(data < temp->data)
+    while (!flaginserted)
+    {
+        if (temp->value > node->value)
         {
-            temp = temp->left;
+            if (temp->left == NULL)  //Left child is NULL, insert here
+            {
+                temp->left = node;
+                node->right = temp;
+                node->rightThread = 1;
+                flaginserted = 1;
+            }
+            else
+            {
+                temp = temp->left;
+            }
         }
-        else if(data > temp->data)
+        else if (temp->value < node->value)
         {
-            temp = temp->right;
+            if (temp->right == NULL || temp->rightThread == 1) 
+            {
+                node->right = temp->right;
+                node->rightThread = temp->rightThread;
+                temp->right = node;   
+                temp->rightThread = 0;
+                flaginserted = 1;
+            }
+            else
+            {
+                temp = temp->right;
+            }
         }
         else
         {
-            printf("Duplicate values not allowed in BST!\n");
-            free(newnode);
+            printf("Duplicate values not allowed in TBT!\n");
+            free(node);
             return;
         }
-    }
-
-    if(data < parent->data)
-    {
-        parent->left = newnode;
-    }
-    else
-    {
-        parent->right = newnode;
     }
 
     printf("Node inserted successfully\n");
 }
 
-struct node *Search(int data)
+struct data *Search(int val)
 {
-    struct node *temp;
-
+    struct data *temp;
     temp = root;
 
-    while(temp != NULL)
+    while (temp != NULL)
     {
-        if(data == temp->data)
+        if (val == temp->value)
         {
             return temp;
         }
 
-        if(data < temp->data)
+        if (val < temp->value)
         {
             temp = temp->left;
         }
         else
         {
+            if (temp->rightThread == 1)
+            {
+                return NULL;
+            }
             temp = temp->right;
         }
     }
@@ -146,23 +116,38 @@ struct node *Search(int data)
 
 void inorder()
 {
-    struct node *curr;
+    struct data *temp;
 
-    curr = root;
-
-    while(curr != NULL || isStackEmpty() == 0)
+    if (root == NULL)
     {
-        while(curr != NULL)
+        return; 
+    }
+ 
+    temp = root;
+    while (temp->left != NULL)  
+    {
+        temp = temp->left;
+    }
+
+    while (temp != NULL)
+    {
+        printf("%d ", temp->value);
+
+        if (temp->rightThread == 1)
         {
-            push(curr);
-            curr = curr->left;
+            temp = temp->right;
         }
-
-        curr = pop();
-
-        printf("%d ", curr->data);
-
-        curr = curr->right;
+        else
+        {
+            temp = temp->right;
+            if (temp != NULL)
+            {
+                while (temp->left != NULL) 
+                {
+                    temp = temp->left;
+                }
+            }
+        }
     }
 
     printf("\n");
@@ -170,66 +155,37 @@ void inorder()
 
 void preorder()
 {
-    struct node *curr;
+    struct data *temp;
 
-    if(root == NULL)
+    if (root == NULL)
     {
         return;
     }
 
-    push(root);
+    temp = root;
 
-    while(isStackEmpty() == 0)
+    while (temp != NULL)
     {
-        curr = pop();
+        printf("%d ", temp->value);
 
-        printf("%d ", curr->data);
-
-        if(curr->right != NULL)
+        if (temp->left != NULL)
         {
-            push(curr->right);
+            temp = temp->left;
         }
-
-        if(curr->left != NULL)
+        else if (temp->rightThread == 1)
         {
-            push(curr->left);
-        }
-    }
-
-    printf("\n");
-}
-
-void postorder()
-{
-    struct node *curr;
-    struct node *lastVisited;
-    struct node *peekNode;
-
-    curr = root;
-    lastVisited = NULL;
-
-    while(curr != NULL || isStackEmpty() == 0)
-    {
-        if(curr != NULL)
-        {
-            push(curr);
-            curr = curr->left;
+            while (temp != NULL && temp->rightThread == 1)
+            {
+                temp = temp->right;
+            }
+            if (temp != NULL)
+            {
+                temp = temp->right;
+            }
         }
         else
         {
-            peekNode = top->treeNode;
-
-            if(peekNode->right != NULL &&
-               lastVisited != peekNode->right)
-            {
-                curr = peekNode->right;
-            }
-            else
-            {
-                printf("%d ", peekNode->data);
-                lastVisited = pop();
-                curr = NULL;
-            }
+            temp = temp->right;
         }
     }
 
@@ -238,7 +194,7 @@ void postorder()
 
 void readTree()
 {
-    if(root == NULL)
+    if (root == NULL)
     {
         printf("Tree is empty.\n");
         return;
@@ -249,114 +205,144 @@ void readTree()
 
     printf("Preorder: ");
     preorder();
-
-    printf("Postorder: ");
-    postorder();
 }
 
-void DeleteNode(int data)
+void DeleteNode(int val)
 {
-    struct node *curr;
-    struct node *parent;
-    struct node *succParent;
-    struct node *succ;
-    struct node *child;
+    struct data *curr; //node to be deleted
+    struct data *parent; //inorder predecessor
+    struct data *succ;   //inorder successor
+    struct data *succParent; //inorder successor's parent
+    struct data *child; //child of the node to be deleted
+    struct data *temp; //temporary pointer
 
     curr = root;
     parent = NULL;
 
-    if(root == NULL)
+    if (root == NULL)
     {
         printf("Tree is empty\n");
         return;
     }
 
-    while(curr != NULL && curr->data != data)
+    while (curr != NULL)
     {
-        parent = curr;
+        if (val == curr->value) 
+        {
+            break;
+        }
 
-        if(data < curr->data)
+        parent = curr; 
+
+        if (val < curr->value)
         {
             curr = curr->left;
         }
-        else
+        else // val > curr->value
         {
+            if (curr->rightThread == 1)  // If right is a thread, the node is not found
+            {
+                curr = NULL;
+                break;
+            }
             curr = curr->right;
         }
     }
 
-    if(curr == NULL)
+    if (curr == NULL)
     {
-        printf("Node not found in tree.\n");
+        printf("Node not found in TBT.\n");
         return;
     }
 
-    if(curr->left != NULL && curr->right != NULL)
-    {
+    // If the node has two children, we need to find its inorder successor
+    if (curr->left != NULL && curr->right != NULL && curr->rightThread == 0 ) // Node has two children
+    { //threaded=0 actual child, threaded=1 means thread
         succParent = curr;
         succ = curr->right;
 
-        while(succ->left != NULL)
+        while (succ->left != NULL) // Find the leftmost node in the right subtree
         {
-            succParent = succ;
-            succ = succ->left;
+            succParent = succ; //changing the succesor 
+            succ = succ->left; //moving the succesor to left 
         }
 
-        curr->data = succ->data;
-
-        curr = succ;
+        curr->value = succ->value; // Copy the value of the successor to the current node
+        curr = succ;  // Now we need to delete the successor node 
         parent = succParent;
     }
 
-    if(curr->left != NULL)
+    // Now delete the node
+    if (curr->left != NULL)
     {
         child = curr->left;
     }
-    else
+    else if (curr->rightThread == 0)
     {
         child = curr->right;
     }
+    else
+    {
+        child = NULL;
+    }
 
-    if(parent == NULL)
+    if (parent == NULL)
     {
         root = child;
     }
-    else if(parent->left == curr)
+    else if (parent->left == curr)
     {
-        parent->left = child;
+        if (child != NULL)
+        {
+            parent->left = child;
+            temp = child;
+            while (temp->rightThread == 0 && temp->right != NULL)
+            {
+                temp = temp->right;
+            }
+            temp->right = curr->right;
+        }
+        else
+        {
+            parent->left = NULL;
+        }
     }
     else
     {
-        parent->right = child;
+        if (child != NULL)
+        {
+            parent->right = child;
+        }
+        else
+        {
+            parent->right = curr->right;
+            parent->rightThread = 1;
+        }
     }
 
     free(curr);
-
     printf("Node deleted successfully\n");
 }
 
 int getValidInteger(int *value)
 {
-    if(scanf("%d", value) != 1)
+    if (scanf("%d", value) != 1)
     {
         printf("Invalid input! Please enter an integer value.\n");
-
-        while(getchar() != '\n');
-
+        while (getchar() != '\n');// Clears the rest of the characters
         return 0;
     }
-
     return 1;
 }
 
-void UpdateNode(int oldData)
+void UpdateNode(int oldValue)
 {
-    int newData;
-    struct node *temp;
+    int newValue;
+    struct data *target;
 
-    temp = Search(oldData);
+    target = Search(oldValue);
 
-    if(temp == NULL)
+    if (target == NULL)
     {
         printf("Node to update not found.\n");
         return;
@@ -364,19 +350,19 @@ void UpdateNode(int oldData)
 
     printf("Enter new value: ");
 
-    if(!getValidInteger(&newData))
+    if (!getValidInteger(&newValue))
     {
         return;
     }
 
-    if(Search(newData) != NULL)
+    if (Search(newValue) != NULL)
     {
-        printf("Duplicate values not allowed in BST!\n");
+        printf("Duplicate values not allowed in TBT!\n");
         return;
     }
 
-    DeleteNode(oldData);
-    Insert(newData);
+    DeleteNode(oldValue);
+    Insert(newValue);
 
     printf("Node updated successfully!\n");
 }
@@ -384,33 +370,31 @@ void UpdateNode(int oldData)
 int main()
 {
     int choice;
-    int data;
+    int dataValue;
 
     do
     {
         printf("\n1. Create\n");
-        printf("2. Read\n");
+        printf("2. Read \n");
         printf("3. Update\n");
         printf("4. Delete\n");
         printf("5. Exit\n");
 
         printf("Enter your choice: ");
 
-        if(!getValidInteger(&choice))
+        if (!getValidInteger(&choice))
         {
             continue;
         }
 
-        switch(choice)
+        switch (choice)
         {
             case 1:
                 printf("Enter data to insert: ");
-
-                if(getValidInteger(&data))
+                if (getValidInteger(&dataValue))
                 {
-                    Insert(data);
+                    Insert(dataValue);
                 }
-
                 break;
 
             case 2:
@@ -418,23 +402,19 @@ int main()
                 break;
 
             case 3:
-                printf("Enter data to update: ");
-
-                if(getValidInteger(&data))
+                printf("Enter value to update: ");
+                if (getValidInteger(&dataValue))
                 {
-                    UpdateNode(data);
+                    UpdateNode(dataValue);
                 }
-
                 break;
 
             case 4:
-                printf("Enter data to delete: ");
-
-                if(getValidInteger(&data))
+                printf("Enter value to delete: ");
+                if (getValidInteger(&dataValue))
                 {
-                    DeleteNode(data);
+                    DeleteNode(dataValue);
                 }
-
                 break;
 
             case 5:
@@ -445,7 +425,7 @@ int main()
                 printf("Invalid choice\n");
         }
 
-    } while(choice != 5);
+    } while (choice != 5);
 
     return 0;
 }

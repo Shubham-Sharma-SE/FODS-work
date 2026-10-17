@@ -1,4 +1,3 @@
-//Code to Implement AVL Tree
 //AVL tree CRUD operations implementation in c
 #include <stdio.h>
 #include <stdlib.h>
@@ -65,7 +64,7 @@ int isStackEmpty()
     return 0;
 }
 
-int max(int a, int b)
+int max(int a, int b) //finds larger number
 {
     if (a > b)
     {
@@ -74,13 +73,13 @@ int max(int a, int b)
     return b;
 }
 
-int getHeight(struct node *n)
+int getHeight(struct node *n) //recieves a pointer to the node
 {
-    if (n == NULL)
+    if (n == NULL)  //if the pointer is null
     {
         return -1;
     }
-    return n->height;
+    return n->height; //returns stored height
 }
 
 int getBalanceFactor(struct node *n)
@@ -111,9 +110,9 @@ struct node *createNode(int val)
     return newnode;
 }
 
-struct node *rightRotate(struct node *n)
+struct node *rightRotate(struct node *n) //right rotate means rotating the tree in clockwise direction, left child becomes the new root of the subtree
 {
-    struct node *child;
+    struct node *child; //stores the left child of the node to be rotated
     child = n->left;
     n->left = child->right;
     child->right = n;
@@ -123,8 +122,10 @@ struct node *rightRotate(struct node *n)
 
     return child;
 }
+//LR (Left Right Imbalance) - first left rotate the left child, then right rotate the node
+//RL (Right Left Imbalance) - first right rotate the right child, then left rotate the node
 
-struct node *leftRotate(struct node *n)
+struct node *leftRotate(struct node *n) //Left rotate means rotating the tree in anticlocwise direction, right child becomes the new root of the subtree
 {
     struct node *child;
     child = n->right;
@@ -139,13 +140,13 @@ struct node *leftRotate(struct node *n)
 
 void Insert(int data)
 {
-    struct node *newnode;
-    struct node *temp;
-    struct node *parent;
-    struct node *curr;
-    struct node *rebalanced;
-    struct node *grandParent;
-    int bf;
+    struct node *newnode; // Pointer to the new node to be inserted
+    struct node *temp; // Pointer to traverse the tree
+    struct node *parent; // Pointer to keep track of the parent node
+    struct node *curr; // Pointer to the current node being processed during rebalancing
+    struct node *rebalanced; // Pointer to the node that has been rebalanced after insertion
+    struct node *grandParent; //Points to the grandparent of the current node being processed during rebalancing
+    int bf; // Variable to store the balance factor of the current node
 
     newnode = createNode(data);
     temp = root;
@@ -158,12 +159,12 @@ void Insert(int data)
         return;
     }
 
-    while (temp != NULL)
+    while (temp != NULL) //traversing
     {
-        parent = temp;
+        parent = temp; // Parent node is the last non-null node encountered
         push(parent);
 
-        if (data < temp->data)
+        if (data < temp->data) 
         {
             temp = temp->left;
         }
@@ -174,10 +175,10 @@ void Insert(int data)
         else
         {
             printf("Duplicate values not allowed in AVL tree!\n");
-            free(newnode);
+            free(newnode);//duplicate node gets deleted
             while (!isStackEmpty())
             {
-                pop();
+                pop();//pops the newly inserted duplicate node 
             }
             return;
         }
@@ -185,23 +186,23 @@ void Insert(int data)
 
     if (data < parent->data)
     {
-        parent->left = newnode;
+        parent->left = newnode; // Insert the new node as the left child of the parent
     }
     else
     {
-        parent->right = newnode;
+        parent->right = newnode; // Insert the new node as the right child of the parent
     }
 
     while (!isStackEmpty())
     {
-        curr = pop();
+        curr = pop(); // Get the current node from the stack for rebalancing
         updateHeight(curr);
-        bf = getBalanceFactor(curr);
+        bf = getBalanceFactor(curr); 
         rebalanced = curr;
 
         if (bf > 1)
         {
-            if (data < curr->left->data)
+            if (data < curr->left->data) 
             {
                 rebalanced = rightRotate(curr);
             }
@@ -224,11 +225,12 @@ void Insert(int data)
             }
         }
 
-        if (rebalanced != curr)
+        if (rebalanced != curr)//checks if the current node has been rebalanced
         {
             if (!isStackEmpty())
             {
-                grandParent = peek();
+                // If the stack is not empty, get the grandparent
+                struct node *grandParent = peek();
                 if (grandParent->left == curr)
                 {
                     grandParent->left = rebalanced;
@@ -278,7 +280,7 @@ void inorder()
     struct node *curr;
     curr = root;
 
-    while (curr != NULL || isStackEmpty() == 0)
+    while (curr != NULL || !isStackEmpty())
     {
         while (curr != NULL)
         {
@@ -305,7 +307,7 @@ void preorder()
 
     push(root);
 
-    while (isStackEmpty() == 0)
+    while (!isStackEmpty())
     {
         curr = pop();
         printf("%d ", curr->data);
@@ -333,7 +335,7 @@ void postorder()
     curr = root;
     lastVisited = NULL;
 
-    while (curr != NULL || isStackEmpty() == 0)
+    while (curr != NULL || !isStackEmpty())
     {
         if (curr != NULL)
         {
@@ -380,13 +382,14 @@ void readTree()
 
 void DeleteNode(int data)
 {
-    struct node *curr;
-    struct node *parent;
-    struct node *succParent;
-    struct node *succ;
-    struct node *child;
-    struct node *rebalanced;
-    struct node *grandParent;
+    // Function to delete a node from the AVL tree
+    struct node *curr;// Pointer to the current node being processed during deletion
+    struct node *parent;// Pointer to keep track of the parent node
+    struct node *succParent;// Pointer to keep track of the parent of the successor node
+    struct node *succ;// Pointer to the successor node (the node that will replace the deleted node)
+    struct node *child;// Pointer to the child of the node being deleted (if any)
+    struct node *rebalanced;// Pointer to the node that has been rebalanced after deletion
+    struct node *grandParent;// Pointer to the grandparent of the current node being processed during rebalancing
     int bf;
 
     curr = root;
@@ -425,7 +428,7 @@ void DeleteNode(int data)
 
     if (curr->left != NULL && curr->right != NULL)
     {
-        succParent = curr;
+        succParent = curr; 
         succ = curr->right;
         push(succParent);
 

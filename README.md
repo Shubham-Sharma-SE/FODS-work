@@ -1,12 +1,12 @@
 # Fundamentals Of Data structures #
 Here I Will be Uploading all my Data Structures and Algorithm Assignments 
 # It Covers Following Topics
-<pre>
 Basic File Handling Operations  
-Queue 
-Stack
-Binary Tree 
-Binary Search Tree
-Threaded Binary Search Tree
-AVL Tree
-</pre>
+* Queue 
+* Stack
+* Binary Tree 
+* Binary Search Tree
+* Threaded Binary Search Tree
+* AVL Tree
+* Hash
+* Heap  

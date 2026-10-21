@@ -8,5 +8,6 @@ Basic File Handling Operations
 * Binary Search Tree
 * Threaded Binary Search Tree
 * AVL Tree
+* Graph
 * Hash
 * Heap  

@@ -11,3 +11,5 @@ Basic File Handling Operations
 * Graph
 * Hash
 * Heap  
+* Sorting algorithms
+* Searching Techniques 

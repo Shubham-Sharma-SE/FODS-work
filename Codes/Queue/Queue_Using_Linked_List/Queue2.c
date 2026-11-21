@@ -10,7 +10,7 @@ struct Node
 
 struct Node *front = NULL;
 struct Node *rear = NULL;
-struct Node *temp = NULL;
+
 void enqueue(int value)
 {
     struct Node *newNode;

@@ -345,8 +345,9 @@ void deleteNode(int rollNo)
     {
         temp = dequeue();
 
-        if (temp->rollNo == rollNo)
+        if (temp->rollNo == rollNo){
             target = temp;
+        }
 
             deepest = temp;
 
@@ -385,22 +386,26 @@ void deleteNode(int rollNo)
             break;
         }
 
-        if (temp->left != NULL)
+        if (temp->left != NULL){
             enqueue(temp->left);
+        }
 
-        if (temp->right != NULL)
+        if (temp->right != NULL){
             enqueue(temp->right);
+        }
     }
 
     clearQueue();
 
     target->rollNo = deepest->rollNo;
 
-    if (parent->left == deepest)
+    if (parent->left == deepest){
         parent->left = NULL;
+    }
 
-    if (parent->right == deepest)
+    if (parent->right == deepest){
         parent->right = NULL;
+    }
 
     free(deepest);
 

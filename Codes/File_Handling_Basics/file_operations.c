@@ -7,7 +7,7 @@ struct Student
     int rollNo;
     char name[30];
 };
- struct Student s;
+struct Student s;
 void create(int rollNo, char name[])
 {
     FILE *fp;

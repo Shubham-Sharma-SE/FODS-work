@@ -16,7 +16,7 @@ struct Stack
 
 struct StudentInfo *root = NULL;
 struct Stack *top = NULL;
-struct StudentInfo *deleteBST(struct StudentInfo *node,int rollNo);
+void deleteNode(int rollNo);
 
 /* STACK OPERATIONS */
 
@@ -291,97 +291,91 @@ void update(int oldRollNo, int newRollNo)
         return;
     }
 
-    root = deleteBST(root, oldRollNo);
+    deleteNode(oldRollNo);
 
     createBinary(newRollNo);
 
     printf("Student updated successfully\n");
 }
 
-/* FIND MINIMUM NODE */
+// /* FIND MINIMUM NODE */
 
-struct StudentInfo *findMinimum(struct StudentInfo *node)
-{
-    while (node->left != NULL)
-    {
-        node = node->left;
-    }
+// struct StudentInfo *findMinimum(struct StudentInfo *node)
+// {
+//     while (node->left != NULL)
+//     {
+//         node = node->left;
+//     }
 
-    return node;
-}
+//     return node;
+// }
 
 /* DELETE */
 
-struct StudentInfo *deleteBST(struct StudentInfo *node, int rollNo)
-{
-    struct StudentInfo *temp;
-
-    if (node == NULL)
-    {
-        return NULL;
-    }
-
-    if (rollNo < node->rollNo)
-    {
-        node->left = deleteBST(node->left, rollNo);
-    }
-    else if (rollNo > node->rollNo)
-    {
-        node->right = deleteBST(node->right, rollNo);
-    }
-    else
-    {
-        /* Node has no child */
-
-        if (node->left == NULL && node->right == NULL)
-        {
-            free(node);
-            return NULL;
-        }
-
-        /* Node has only right child */
-
-        else if (node->left == NULL)
-        {
-            temp = node->right;
-            free(node);
-            return temp;
-        }
-
-        /* Node has only left child */
-
-        else if (node->right == NULL)
-        {
-            temp = node->left;
-            free(node);
-            return temp;
-        }
-
-        /* Node has two children */
-
-        else
-        {
-            temp = findMinimum(node->right);
-
-            node->rollNo = temp->rollNo;
-
-            node->right = deleteBST(node->right, temp->rollNo);
-        }
-    }
-
-    return node;
-}
-
 void deleteNode(int rollNo)
 {
-    if (search(rollNo) == NULL)
+    struct StudentInfo *curr = root;
+    struct StudentInfo *parent = NULL;
+
+    while (curr != NULL && curr->rollNo != rollNo)
+    {
+        parent = curr;
+        if (rollNo < curr->rollNo)
+            curr = curr->left;
+        else
+            curr = curr->right;
+    }
+
+
+    if (curr == NULL)
     {
         printf("Student not found\n");
         return;
     }
 
-    root = deleteBST(root, rollNo);
 
+    if (curr->left != NULL && curr->right != NULL)
+    {
+        struct StudentInfo *succParent = curr;
+        struct StudentInfo *succ = curr->right;
+
+       
+        while (succ->left != NULL)
+        {
+            succParent = succ;
+            succ = succ->left;
+        }
+
+        curr->rollNo = succ->rollNo;
+
+        curr = succ;
+        parent = succParent;
+    }
+
+    
+    struct StudentInfo *child;
+
+    if (curr->left != NULL)
+        child = curr->left;
+    else
+        child = curr->right; 
+
+    
+    if (parent == NULL)
+    {
+        root = child;
+    }
+   
+    else if (parent->left == curr)
+    {
+        parent->left = child;
+    }
+    else
+    {
+        parent->right = child;
+    }
+
+    free(curr);
     printf("Student deleted successfully\n");
 }
 

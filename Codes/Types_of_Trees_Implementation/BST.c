@@ -16,6 +16,7 @@ struct Stack
 
 struct StudentInfo *root = NULL;
 struct Stack *top = NULL;
+struct StudentInfo *deleteBST(struct StudentInfo *node,int rollNo);
 
 /* STACK OPERATIONS */
 

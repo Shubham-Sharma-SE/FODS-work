@@ -182,6 +182,34 @@ void QuickSort(int arr[],int low,int high){
     }
 }
 
+int BinarySearch(int arr[],int key,int left,int right){
+    int mid;
+    while(left<=right){
+        mid = left + (right-left)/2;
+        if(arr[mid]==key){
+            return mid;
+        }
+        if(arr[mid]>key){
+            right = mid-1;
+        }
+        if(arr[mid]<key){
+            left = mid+1;
+        }
+    }
+    return -1;
+
+}
+
+int LinearSearch(int arr[],int key,int n){
+
+        for(int i=0;i<n;i++){
+            if(arr[i]==key){
+                return i;
+            }
+        }
+        return -1;
+}
+
 int main(){
     int arr[size];
     int input;
@@ -189,12 +217,14 @@ int main(){
     int left=0;
     int right=n-1;
     int choice;
+    int key;
+    int result = -1;
 
     for(int i=0;i<n;i++){
         input=readInteger("Enter a number: ");
         arr[i]=input;
     }
-
+while(1){
     do{
         choice=readInteger(
             "\n==Sorting menu==\n"
@@ -203,15 +233,17 @@ int main(){
             "3. Selection Sort\n"
             "4. Merge Sort\n"
             "5. Quick Sort\n"
-            "6. Exit\n"
+            "6. Binary Search\n"
+            "7. Linear Search\n"
+            "8. Exit\n"
             "Enter choice: "
         );
 
-        if(choice<1 || choice>6){
+        if(choice<1 || choice>8){
             printf("Invalid choice. Enter a number from 1 to 6.\n");
         }
 
-    }while(choice<1 || choice>6);
+    }while(choice<1 || choice>8);
 
     switch(choice){
         case 1:
@@ -233,8 +265,28 @@ int main(){
         case 5:
             QuickSort(arr,left,right);
             break;
-
+        
         case 6:
+            key = readInteger("Enter a key to search: ");
+            result = BinarySearch(arr,key,left,right);
+            if(result!=-1){
+                printf("key is found\n");
+            }
+            else{
+                printf("key not found\n");
+            }
+            break;
+        case 7:
+             key = readInteger("Enter a key to search: ");
+             LinearSearch(arr,key,n);
+             if(result!=-1){
+                printf("key is found\n");
+             }
+             else{
+                printf("key not found\n");
+             }
+             break;       
+        case 8:
             printf("Exiting the program...\n");
             return 0;
     }
@@ -246,6 +298,6 @@ int main(){
     }
 
     printf("\n");
-
+}
     return 0;
 }

@@ -1,7 +1,7 @@
 # Fundamentals Of Data structures #
 Here I Will be Uploading all my Data Structures and Algorithm Assignments 
 # It Covers Following Topics
-Basic File Handling Operations  
+* Basic File Handling Operations  
 * Queue 
 * Stack
 * Binary Tree 
@@ -12,4 +12,11 @@ Basic File Handling Operations
 * Hash
 * Heap  
 * Sorting algorithms
-* Searching Techniques 
+  * Bubble Sort
+  * Selection Sort
+  * Insertion Sort
+  * Merge Sort
+  * Quick Sort
+* Searching Techniques
+   * Linear Search
+   * Binary Search

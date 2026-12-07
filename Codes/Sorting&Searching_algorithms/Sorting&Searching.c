@@ -218,7 +218,7 @@ int main(){
     int right=n-1;
     int choice;
     int key;
-    int result = -1;
+    int result;
 
     for(int i=0;i<n;i++){
         input=readInteger("Enter a number: ");
@@ -299,5 +299,4 @@ while(1){
 
     printf("\n");
 }
-    return 0;
 }

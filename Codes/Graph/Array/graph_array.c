@@ -227,7 +227,7 @@ void deleteVertex()
 
 void DFS(char start)
 {
-    int index, current, i,count =0;
+    int index, current, i;
 
     index = getIndex(start);
 
